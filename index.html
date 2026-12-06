@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUICKTOOLS PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090d;color:#fff;font-family:Arial,sans-serif}
+header{padding:25px 7%;background:#111116;border-bottom:1px solid #29232b}
+.logo{font-size:27px;font-weight:900}
+.logo span{color:#ff303b}
+header p{color:#aaa;margin-bottom:0}
+main{max-width:1100px;margin:35px auto;padding:0 20px}
+.hero{padding:35px 25px;background:linear-gradient(120deg,#281015,#111116);border:1px solid #55202a;border-radius:16px;margin-bottom:25px}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero h1 span{color:#ff303b}
+.hero p{color:#bbb}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:25px}
+.tools button{background:#17171e;border:1px solid #333;color:white;padding:16px 8px;border-radius:10px;cursor:pointer}
+.tools button.active,.tools button:hover{border-color:#ff303b;background:#291318}
+.panel{background:#14141b;border:1px solid #303039;border-radius:14px;padding:25px;min-height:260px}
+.panel h2{margin-top:0}
+label{display:block;color:#ccc;margin:15px 0 7px}
+input{width:100%;padding:13px;border:1px solid #393943;background:#09090d;color:white;border-radius:8px;font-size:15px}
+.action{background:#ff303b;color:white;border:0;padding:13px 19px;border-radius:8px;margin-top:15px;font-weight:bold;cursor:pointer}
+.action:hover{background:#d9212c}
+.result{background:#202027;padding:15px;border-radius:8px;margin-top:16px;line-height:1.6;overflow-wrap:anywhere}
+.muted{color:#aaa}
+ul{padding-left:20px}
+li{margin:10px 0}
+.task{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #333;padding:10px 0}
+.task span{overflow-wrap:anywhere}
+.task button{background:#422027;color:white;border:0;padding:7px;border-radius:5px;cursor:pointer}
+footer{text-align:center;color:#777;padding:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">QUICKTOOLS <span>PRO.</span></div>
+ <p>Herramientas inteligentes en un solo lugar.</p>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Tu centro de <span>herramientas.</span></h1>
+  <p>Trabajá mejor, organizá tus ideas y controlá tus ganancias.</p>
+ </section>
+
+ <div class="tools">
+  <button class="active" onclick="show('money',this)">💰 Ganancias</button>
+  <button onclick="show('names',this)">💡 Nombres</button>
+  <button onclick="show('password',this)">🔐 Contraseñas</button>
+  <button onclick="show('ideas',this)">🚀 Ideas</button>
+  <button onclick="show('tasks',this)">📋 Tareas</button>
+ </div>
+
+ <section class="panel" id="panel"></section>
+</main>
+
+<footer>QUICKTOOLS PRO © 2026 · Herramientas gratuitas</footer>
+
+<script>
+const panel=document.getElementById('panel');
+
+function show(tool,btn){
+ document.querySelectorAll('.tools button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+
+ if(tool==='money'){
+ panel.innerHTML=`
+ <h2>💰 Calculadora de ganancias</h2>
+ <p class="muted">Calculá cuánto ganarías con tus ventas.</p>
+ <label>Precio de venta por producto ($)</label>
+ <input id="sale" type="number" min="0" placeholder="Ej: 500">
+ <label>Costo por producto ($)</label>
+ <input id="cost" type="number" min="0" placeholder="Ej: 250">
+ <label>Cantidad de productos vendidos</label>
+ <input id="qty" type="number" min="0" placeholder="Ej: 10">
+ <button class="action" onclick="calculate()">Calcular ganancias</button>
+ <div class="result" id="moneyResult">Tu resultado aparecerá aquí.</div>`;
+ }
+
+ if(tool==='names'){
+ panel.innerHTML=`
+ <h2>💡 Generador de nombres</h2>
+ <p class="muted">Encontrá nombres para tu próximo negocio.</p>
+ <label>¿De qué trata tu negocio?</label>
+ <input id="type" placeholder="Ej: ropa, tecnología, comida">
+ <button class="action" onclick="generateName()">Generar nombres</button>
+ <div class="result" id="nameResult">Tus ideas aparecerán aquí.</div>`;
+ }
+
+ if(tool==='password'){
+ panel.innerHTML=`
+ <h2>🔐 Generador de contraseñas</h2>
+ <p class="muted">Creá una contraseña aleatoria para tus cuentas.</p>
+ <label>Longitud (8 a 32 caracteres)</label>
+ <input id="length" type="number" min="8" max="32" value="16">
+ <button class="action" onclick="generatePassword()">Crear contraseña</button>
+ <div class="result" id="passResult">Tu contraseña aparecerá aquí.</div>`;
+ }
+
+ if(tool==='ideas'){
+ panel.innerHTML=`
+ <h2>🚀 Generador de ideas</h2>
+ <p class="muted">Descubrí posibilidades para comenzar un proyecto.</p>
+ <button class="action" onclick="generateIdea()">Dame una idea</button>
+ <div class="result" id="ideaResult">Presioná el botón para comenzar.</div>`;
+ }
+
+ if(tool==='tasks'){
+ panel.innerHTML=`
+ <h2>📋 Organizador de tareas</h2>
+ <p class="muted">Organizá lo que tenés que hacer.</p>
+ <label>Nueva tarea</label>
+ <input id="newTask" placeholder="Escribí una tarea...">
+ <button class="action" onclick="addTask()">Agregar tarea</button>
+ <div class="result" id="taskList"></div>`;
+ renderTasks();
+ }
+}
+
+function calculate(){
+ const sale=Number(document.getElementById('sale').value);
+ const cost=Number(document.getElementById('cost').value);
+ const qty=Number(document.getElementById('qty').value);
+ const out=document.getElementById('moneyResult');
+ if(!Number.isFinite(sale)||!Number.isFinite(cost)||!Number.isFinite(qty)||sale<0||cost<0||qty<=0){
+ out.textContent='Ingresá valores válidos y una cantidad mayor que cero.';
+ return;
+ }
+ const profit=(sale-cost)*qty;
+ out.innerHTML=`Ventas totales: $${(sale*qty).toFixed(2)}<br>
+ Costos totales: $${(cost*qty).toFixed(2)}<br>
+ <strong>Ganancia estimada: $${profit.toFixed(2)}</strong>`;
+}
+
+function generateName(){
+ const type=document.getElementById('type').value.trim()||'negocios';
+ const first=['Nova','Max','Ultra','Prime','Smart','Neo','Urban','Pro'];
+ const second=['Store','World','Market','Hub','Plus','Zone','Point','Lab'];
+ let result=[];
+ for(let i=0;i<6;i++){
+ result.push(first[Math.floor(Math.random()*first.length)]+' '+second[Math.floor(Math.random()*second.length)]);
+ }
+ document.getElementById('nameResult').innerHTML=
+ `<strong>Ideas para ${escapeHTML(type)}:</strong><ul>${result.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
+}
+
+function generatePassword(){
+ let length=Number(document.getElementById('length').value);
+ if(!Number.isInteger(length)||length<8||length>32){
+ document.getElementById('passResult').textContent='Elegí una longitud entre 8 y 32.';
+ return;
+ }
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+ let result='';
+ const random=new Uint32Array(length);
+ crypto.getRandomValues(random);
+ for(let n of random) result+=chars[n%chars.length];
+ document.getElementById('passResult').innerHTML=
+ `<strong>${result}</strong><br><button class="action" onclick="copyPassword()">Copiar</button>`;
+ window.generatedPassword=result;
+}
+
+function copyPassword(){
+ if(window.generatedPassword) navigator.clipboard.writeText(window.generatedPassword);
+}
+
+const ideas=[
+'Crear una guía digital para estudiantes.',
+'Desarrollar una calculadora especializada.',
+'Crear una página de recursos para pequeños negocios.',
+'Ofrecer plantillas digitales originales.',
+'Crear una web de organización personal.',
+'Desarrollar una herramienta para calcular precios de venta.',
+'Crear un catálogo digital para comercios locales.'
+];
+
+function generateIdea(){
+ const idea=ideas[Math.floor(Math.random()*ideas.length)];
+ document.getElementById('ideaResult').textContent=idea;
+}
+
+function getTasks(){
+ try{return JSON.parse(localStorage.getItem('quickTasks')||'[]')}
+ catch{return []}
+}
+
+function saveTasks(tasks){
+ localStorage.setItem('quickTasks',JSON.stringify(tasks));
+}
+
+function addTask(){
+ const input=document.getElementById('newTask');
+ const value=input.value.trim();
+ if(!value)return;
+ const tasks=getTasks();
+ tasks.push({text:value,done:false});
+ saveTasks(tasks);
+ renderTasks();
+}
+
+function toggleTask(index){
+ const tasks=getTasks();
+ tasks[index].done=!tasks[index].done;
+ saveTasks(tasks);
+ renderTasks();
+}
+
+function deleteTask(index){
+ const tasks=getTasks();
+ tasks.splice(index,1);
+ saveTasks(tasks);
+ renderTasks();
+}
+
+function renderTasks(){
+ const list=document.getElementById('taskList');
+ if(!list)return;
+ const tasks=getTasks();
+ if(!tasks.length){
+ list.textContent='Todavía no agregaste tareas.';
+ return;
+ }
+ list.innerHTML=tasks.map((task,i)=>`
+ <div class="task">
+ <span style="${task.done?'text-decoration:line-through;color:#888':''}">${escapeHTML(task.text)}</span>
+ <span>
+ <button onclick="toggleTask(${i})">${task.done?'Reabrir':'Hecha'}</button>
+ <button onclick="deleteTask(${i})">Eliminar</button>
+ </span>
+ </div>`).join('');
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+show('money',document.querySelector('.tools button'));
+</script>
+</body>
+</html>
